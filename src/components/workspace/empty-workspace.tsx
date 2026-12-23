@@ -1,12 +1,7 @@
-import {
-  ArrowUpFromLine,
-  ChartColumn,
-  Database,
-  Table2,
-  Terminal,
-} from "lucide-react";
+import { ChartColumn, Database, Table2, Terminal } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
+import { DatasetImportPanel } from "./dataset-import-panel";
 
 const capabilities = [
   {
@@ -46,36 +41,7 @@ export function EmptyWorkspace() {
           </p>
         </section>
 
-        <section
-          aria-labelledby="dataset-heading"
-          className="rounded-xl border border-dashed border-input bg-card px-5 py-10 text-center sm:px-10 sm:py-14"
-        >
-          <div className="mx-auto mb-5 grid size-14 place-items-center rounded-xl border bg-secondary">
-            <ArrowUpFromLine
-              size={23}
-              className="text-muted-foreground"
-              aria-hidden="true"
-            />
-          </div>
-
-          <h2
-            id="dataset-heading"
-            className="text-base font-semibold tracking-tight"
-          >
-            Your workspace is empty
-          </h2>
-
-          <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
-            Dataset importing will be available once the analytics engine is
-            connected.
-          </p>
-
-          <div className="mt-5 flex flex-wrap justify-center gap-2">
-            <Badge variant="outline">CSV</Badge>
-            <Badge variant="outline">JSON</Badge>
-            <Badge variant="outline">Parquet</Badge>
-          </div>
-        </section>
+        <DatasetImportPanel />
 
         <section
           aria-label="Analytics capabilities"

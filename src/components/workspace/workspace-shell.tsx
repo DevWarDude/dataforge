@@ -11,10 +11,15 @@ import {
 import { Button } from "@/components/ui/button";
 import { ThemeControls } from "@/components/theme/theme-controls";
 import { cn } from "@/lib/utils";
+import { DatasetSidebarContent } from "./dataset-sidebar-content";
+import { useWorkspace } from "@/components/providers/workspace-provider";
 
 export function WorkspaceShell({ children }: { children: ReactNode }) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+
+  const datasetCount = useWorkspace((state) => state.datasets.length);
+  const datasetLabel = `${datasetCount} dataset${datasetCount === 1 ? "" : "s"}`;
 
   return (
     <div className="flex min-h-dvh flex-col bg-background md:h-dvh md:overflow-hidden">
@@ -85,48 +90,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
               : "md:w-[var(--sidebar-width)]",
           )}
         >
-          <div
-            className={cn(
-              "flex flex-1 flex-col",
-              sidebarCollapsed && "md:hidden",
-            )}
-          >
-            <div className="flex items-center justify-between border-b px-4 py-4">
-              <h2 className="text-xs font-semibold tracking-wide">Datasets</h2>
-
-              <span className="rounded-md bg-muted px-2 py-0.5 font-mono text-xs text-muted-foreground">
-                0
-              </span>
-            </div>
-
-            <div className="px-5 py-8 text-center">
-              <div className="mx-auto mb-4 grid size-10 place-items-center rounded-lg border bg-muted">
-                <Database
-                  size={18}
-                  className="text-muted-foreground"
-                  aria-hidden="true"
-                />
-              </div>
-
-              <p className="text-xs font-medium">No datasets</p>
-
-              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                Imported datasets will appear here.
-              </p>
-            </div>
-          </div>
-
-          {sidebarCollapsed && (
-            <div className="hidden justify-center p-3 md:flex">
-              <div
-                title="No datasets loaded"
-                className="grid size-9 place-items-center rounded-md border bg-muted text-muted-foreground"
-              >
-                <Database size={18} aria-hidden="true" />
-                <span className="sr-only">No datasets loaded</span>
-              </div>
-            </div>
-          )}
+          <DatasetSidebarContent collapsed={sidebarCollapsed} />
         </aside>
 
         {/* Main workspace */}
@@ -147,7 +111,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
         </div>
 
         <div className="flex items-center gap-4">
-          <span>0 datasets</span>
+          <span>{datasetLabel}</span>
           <span>DataForge v0.1.0</span>
         </div>
       </footer>
