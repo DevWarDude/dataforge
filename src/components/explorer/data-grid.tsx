@@ -26,12 +26,12 @@ const MAX_COLUMN_WIDTH = 600;
 const DEFAULT_COLUMN_WIDTH = 180;
 
 type DataGridProps = {
-  dataset: Dataset;
+  dataset: Pick<Dataset, "name" | "columns">;
   page: DatasetPage;
   sort?: DatasetSort;
   busy: boolean;
   emptyMessage?: string;
-  onSort: (columnIndex: number) => void;
+  onSort?: (columnIndex: number) => void;
 };
 
 export function DataGrid({
@@ -220,29 +220,56 @@ export function DataGrid({
                   data-grid-column
                   className="sticky top-0 z-20 h-10 overflow-hidden border-r border-b bg-muted px-3 font-medium"
                 >
-                  <button
-                    type="button"
-                    aria-disabled={busy}
-                    aria-label={`${metadata.name}: ${
-                      direction === "asc"
-                        ? "sort descending"
-                        : direction === "desc"
-                          ? "restore original order"
-                          : "sort ascending"
-                    }`}
-                    onClick={() => {
-                      if (!busy) onSort(item.index);
-                    }}
-                    className="flex w-full min-w-0 cursor-pointer items-center gap-2 pr-3 text-left hover:text-primary aria-disabled:cursor-wait"
-                  >
-                    <span className="flex min-w-0 flex-1 flex-col">
+                  {onSort ? (
+                    <button
+                      type="button"
+                      aria-disabled={busy}
+                      aria-label={`${metadata.name}: ${
+                        direction === "asc"
+                          ? "sort descending"
+                          : direction === "desc"
+                            ? "restore original order"
+                            : "sort ascending"
+                      }`}
+                      onClick={() => {
+                        if (!busy) onSort?.(item.index);
+                      }}
+                      className="flex w-full min-w-0 cursor-pointer items-center gap-2 pr-3 text-left hover:text-primary aria-disabled:cursor-wait"
+                    >
+                      <span className="flex min-w-0 flex-1 flex-col">
+                        <span
+                          title={metadata.name}
+                          className="truncate leading-4"
+                        >
+                          {metadata.name}
+                        </span>
+
+                        <span
+                          title={metadata.type}
+                          className="truncate font-mono text-[10px] leading-3 font-normal text-muted-foreground"
+                        >
+                          {metadata.type}
+                        </span>
+                      </span>
+
+                      <SortIcon
+                        size={14}
+                        aria-hidden="true"
+                        className={
+                          direction
+                            ? "shrink-0 text-primary"
+                            : "shrink-0 text-muted-foreground"
+                        }
+                      />
+                    </button>
+                  ) : (
+                    <span className="flex min-w-0 flex-col pr-3">
                       <span
                         title={metadata.name}
                         className="truncate leading-4"
                       >
                         {metadata.name}
                       </span>
-
                       <span
                         title={metadata.type}
                         className="truncate font-mono text-[10px] leading-3 font-normal text-muted-foreground"
@@ -250,17 +277,7 @@ export function DataGrid({
                         {metadata.type}
                       </span>
                     </span>
-
-                    <SortIcon
-                      size={14}
-                      aria-hidden="true"
-                      className={
-                        direction
-                          ? "shrink-0 text-primary"
-                          : "shrink-0 text-muted-foreground"
-                      }
-                    />
-                  </button>
+                  )}
 
                   <button
                     type="button"

@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 const source = resolve("node_modules/@duckdb/duckdb-wasm/dist");
 const destination = resolve("public/duckdb");
 
-const variant = ["base", "mvp", "eh"].find(
+const variant = ["eh"].find(
   (name) =>
     existsSync(resolve(source, `duckdb-${name}.wasm`)) &&
     existsSync(resolve(source, `duckdb-browser-${name}.worker.js`)),

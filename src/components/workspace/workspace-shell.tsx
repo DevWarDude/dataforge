@@ -14,7 +14,13 @@ import { cn } from "@/lib/utils";
 import { DatasetSidebarContent } from "./dataset-sidebar-content";
 import { useWorkspace } from "@/components/providers/workspace-provider";
 
-export function WorkspaceShell({ children }: { children: ReactNode }) {
+export function WorkspaceShell({
+  children,
+  navigation,
+}: {
+  children: ReactNode;
+  navigation?: ReactNode;
+}) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
@@ -72,6 +78,8 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
             </div>
           </div>
         </div>
+
+        {navigation}
 
         <ThemeControls />
       </header>
