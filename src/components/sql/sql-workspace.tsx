@@ -1,5 +1,7 @@
 "use client";
 
+import { stringPreferenceSchema } from "@/lib/persistence/workspace-preferences";
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import {
@@ -13,7 +15,10 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { useWorkspace } from "@/components/providers/workspace-provider";
+import {
+  useWorkspace,
+  useSavedState,
+} from "@/components/providers/workspace-provider";
 
 import {
   executeSql,
@@ -57,15 +62,19 @@ export function SqlWorkspace() {
 
   const bindings = useMemo(() => getSqlDatasetBindings(datasets), [datasets]);
 
-  const [sql, setSql] = useState(() => {
-    const binding =
-      bindings.find((item) => item.dataset.id === selectedDatasetId) ??
-      bindings[0];
+  const [sql, setSql] = useSavedState<string>(
+    "sqlDraft",
+    () => {
+      const binding =
+        bindings.find((item) => item.dataset.id === selectedDatasetId) ??
+        bindings[0];
 
-    return binding
-      ? `SELECT *\nFROM ${binding.tableName}\nLIMIT 100;`
-      : "SELECT 42 AS answer;";
-  });
+      return binding
+        ? `SELECT *\nFROM ${binding.tableName}\nLIMIT 100;`
+        : "SELECT 42 AS answer;";
+    },
+    stringPreferenceSchema,
+  );
 
   const [state, setState] = useState<QueryState>({
     status: "idle",

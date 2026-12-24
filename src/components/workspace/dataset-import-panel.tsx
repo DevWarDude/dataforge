@@ -12,7 +12,10 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useWorkspace } from "@/components/providers/workspace-provider";
-import { importDataset } from "@/lib/analytics/dataset-import";
+import {
+  importWorkspaceDataset,
+  WorkspaceStorageError,
+} from "@/lib/persistence/workspace-datasets";
 import {
   MAX_DATASET_FILE_SIZE_BYTES,
   DatasetFileValidationError,
@@ -47,11 +50,12 @@ export function DatasetImportPanel() {
     setIsImporting(true);
 
     try {
-      const dataset = await importDataset(files[0]);
+      const dataset = await importWorkspaceDataset(files[0]);
       addDataset(dataset);
     } catch (error) {
       setError(
-        error instanceof DatasetFileValidationError
+        error instanceof DatasetFileValidationError ||
+          error instanceof WorkspaceStorageError
           ? error.message.slice(0, 500)
           : "Unable to read this dataset. Check that the file is valid and try again.",
       );

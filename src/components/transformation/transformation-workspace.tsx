@@ -1,5 +1,11 @@
 "use client";
 
+import {
+  transformationRulesSchema,
+  stringPreferenceSchema,
+  booleanPreferenceSchema,
+} from "@/lib/persistence/workspace-preferences";
+
 import { useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
@@ -16,7 +22,10 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
-import { useWorkspace } from "@/components/providers/workspace-provider";
+import {
+  useWorkspace,
+  useSavedState,
+} from "@/components/providers/workspace-provider";
 import { selectActiveDataset } from "@/stores/workspace-store";
 
 import type { Dataset } from "@/lib/analytics/dataset-import";
@@ -78,7 +87,11 @@ export function TransformationWorkspace({
   const datasets = useWorkspace((state) => state.datasets);
   const activeDataset = useWorkspace(selectActiveDataset);
 
-  const [sourceId, setSourceId] = useState(() => activeDataset?.id ?? "");
+  const [sourceId, setSourceId] = useSavedState<string>(
+    "transformationSourceId",
+    () => activeDataset?.id ?? "",
+    stringPreferenceSchema,
+  );
 
   const [busy, setBusy] = useState(false);
 
@@ -176,14 +189,34 @@ function TransformationPanel({
   const addDataset = useWorkspace((state) => state.addDataset);
   const selectDataset = useWorkspace((state) => state.selectDataset);
 
-  const [rules, setRules] = useState<ColumnRule[]>(() =>
-    getInitialRules(source),
+  const rulesSchema = useMemo(
+    () =>
+      transformationRulesSchema.refine(
+        (items) =>
+          items.length === source.columns.length &&
+          items.every((item, index) => item.columnIndex === index),
+      ),
+    [source.columns.length],
+  );
+
+  const [rules, setRules] = useSavedState<ColumnRule[]>(
+    `transformRules:${source.id}`,
+    () => getInitialRules(source),
+    rulesSchema,
   );
 
   const [activeIndex, setActiveIndex] = useState(0);
-  const [deduplicate, setDeduplicate] = useState(false);
+  const [deduplicate, setDeduplicate] = useSavedState<boolean>(
+    `transformDeduplicate:${source.id}`,
+    false,
+    booleanPreferenceSchema,
+  );
 
-  const [name, setName] = useState(() => suggestDerivedDatasetName(source));
+  const [name, setName] = useSavedState<string>(
+    `transformName:${source.id}`,
+    () => suggestDerivedDatasetName(source),
+    stringPreferenceSchema,
+  );
 
   const [state, setState] = useState<TransformationState>({
     status: "idle",

@@ -1,5 +1,7 @@
 "use client";
 
+import { visualQuerySchema } from "@/lib/persistence/workspace-preferences";
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Code,
@@ -19,7 +21,10 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { SqlResults } from "@/components/sql/sql-results";
 
-import { useWorkspace } from "@/components/providers/workspace-provider";
+import {
+  useWorkspace,
+  useSavedState,
+} from "@/components/providers/workspace-provider";
 import { selectActiveDataset } from "@/stores/workspace-store";
 
 import type { Dataset } from "@/lib/analytics/dataset-import";
@@ -191,8 +196,10 @@ function QueryPanel({
 }) {
   const columns = binding.dataset.columns;
 
-  const [query, setQuery] = useState<VisualQuery>(() =>
-    createDefaultVisualQuery(binding),
+  const [query, setQuery] = useSavedState<VisualQuery>(
+    `visualQuery:${binding.dataset.id}`,
+    () => createDefaultVisualQuery(binding),
+    visualQuerySchema,
   );
 
   const [state, setState] = useState<QueryState>({

@@ -1,5 +1,7 @@
 "use client";
 
+import { dashboardSchema } from "@/lib/persistence/workspace-preferences";
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
@@ -19,7 +21,10 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { useWorkspace } from "@/components/providers/workspace-provider";
+import {
+  useWorkspace,
+  useSavedState,
+} from "@/components/providers/workspace-provider";
 
 import {
   CHART_TYPES,
@@ -330,7 +335,11 @@ function DashboardPanel({
   bindings: SqlDatasetBinding[];
   initialBinding: SqlDatasetBinding;
 }) {
-  const [charts, setCharts] = useState<DashboardChart[]>([]);
+  const [charts, setCharts] = useSavedState<DashboardChart[]>(
+    "dashboard",
+    () => [],
+    dashboardSchema,
+  );
 
   const [draft, setDraft] = useState<ChartConfig>(() =>
     createDefaultChartConfig(initialBinding),

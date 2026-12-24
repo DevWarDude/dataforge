@@ -6,18 +6,10 @@ import { Badge } from "@/components/ui/badge";
 import { useWorkspace } from "@/components/providers/workspace-provider";
 import { cn } from "@/lib/utils";
 
-export function DatasetSidebarContent({
-  collapsed,
-}: {
-  collapsed: boolean;
-}) {
+export function DatasetSidebarContent({ collapsed }: { collapsed: boolean }) {
   const datasets = useWorkspace((state) => state.datasets);
-  const selectedDatasetId = useWorkspace(
-    (state) => state.selectedDatasetId,
-  );
-  const selectDataset = useWorkspace(
-    (state) => state.selectDataset,
-  );
+  const selectedDatasetId = useWorkspace((state) => state.selectedDatasetId);
+  const selectDataset = useWorkspace((state) => state.selectDataset);
 
   return (
     <>
@@ -28,9 +20,7 @@ export function DatasetSidebarContent({
         )}
       >
         <div className="flex shrink-0 items-center justify-between border-b px-4 py-4">
-          <h2 className="text-xs font-semibold tracking-wide">
-            Datasets
-          </h2>
+          <h2 className="text-xs font-semibold tracking-wide">Datasets</h2>
 
           <span className="rounded-md bg-muted px-2 py-0.5 font-mono text-xs text-muted-foreground">
             {datasets.length}
@@ -80,9 +70,7 @@ export function DatasetSidebarContent({
                       aria-hidden="true"
                       className={cn(
                         "shrink-0",
-                        active
-                          ? "text-primary"
-                          : "text-muted-foreground",
+                        active ? "text-primary" : "text-muted-foreground",
                       )}
                     />
 

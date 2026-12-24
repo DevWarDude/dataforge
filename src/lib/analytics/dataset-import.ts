@@ -1,5 +1,12 @@
 import { getAnalyticsDatabase } from "./engine";
+
 import { validateDatasetFile, type DatasetFileMetadata } from "./dataset-file";
+
+import {
+  getDatasetTableName,
+  resolveDatasetIdentity,
+  type DatasetIdentity,
+} from "./dataset-identity";
 
 export type DatasetColumn = {
   name: string;
@@ -15,6 +22,7 @@ export type Dataset = DatasetFileMetadata & {
   columns: DatasetColumn[];
   importedAt: string;
   derivedFrom?: string;
+  sqlAlias?: string;
 };
 
 const readers = {
@@ -31,11 +39,16 @@ async function cleanup(action: () => Promise<unknown>) {
   }
 }
 
-export async function importDataset(file: File): Promise<Dataset> {
+export async function importDataset(
+  file: File,
+  restoredIdentity?: DatasetIdentity,
+): Promise<Dataset> {
   const metadata = validateDatasetFile(file);
 
-  const id = crypto.randomUUID();
-  const tableName = `dataset_${id.replace(/-/g, "")}`;
+  const identity = resolveDatasetIdentity(restoredIdentity);
+
+  const tableName = getDatasetTableName(identity.id);
+
   const filePath = `${tableName}.${metadata.format}`;
 
   const database = await getAnalyticsDatabase();
@@ -48,6 +61,7 @@ export async function importDataset(file: File): Promise<Dataset> {
     const buffer = new Uint8Array(await file.arrayBuffer());
 
     await database.registerFileBuffer(filePath, buffer);
+
     registered = true;
 
     const reader = readers[metadata.format];
@@ -100,12 +114,11 @@ export async function importDataset(file: File): Promise<Dataset> {
 
     return {
       ...metadata,
-      id,
+      ...identity,
       tableName,
       rowCount,
       columnCount: columns.length,
       columns,
-      importedAt: new Date().toISOString(),
     };
   } catch (error) {
     if (tableCreated) {
