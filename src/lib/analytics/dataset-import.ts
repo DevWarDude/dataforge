@@ -14,6 +14,7 @@ export type Dataset = DatasetFileMetadata & {
   columnCount: number;
   columns: DatasetColumn[];
   importedAt: string;
+  derivedFrom?: string;
 };
 
 const readers = {
