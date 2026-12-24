@@ -1,5 +1,8 @@
 "use client";
 
+import { createChartPngExport } from "@/lib/export/chart-png";
+import { downloadArtifact } from "@/lib/export/download";
+
 import { dashboardSchema } from "@/lib/persistence/workspace-preferences";
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -7,6 +10,7 @@ import {
   ArrowRight,
   BarChart3,
   Database,
+  Download,
   LayoutDashboard,
   LoaderCircle,
   Pencil,
@@ -98,8 +102,48 @@ function ChartCard({
 }) {
   const { config, plan, data } = chart;
 
+  const chartRef = useRef<HTMLElement>(null);
+  const exportLock = useRef(false);
+
+  const [exporting, setExporting] = useState(false);
+
+  const [exportError, setExportError] = useState<string | null>(null);
+
+  async function exportChart() {
+    if (exportLock.current || !chartRef.current) return;
+
+    exportLock.current = true;
+
+    setExporting(true);
+    setExportError(null);
+
+    try {
+      const artifact = await createChartPngExport({
+        root: chartRef.current,
+        title: config.title,
+        sourceName: chart.sourceName,
+        plan,
+        data,
+      });
+
+      downloadArtifact(artifact);
+    } catch (error) {
+      setExportError(
+        error instanceof Error
+          ? error.message.slice(0, 1000)
+          : "Unable to export chart.",
+      );
+    } finally {
+      exportLock.current = false;
+      setExporting(false);
+    }
+  }
+
   return (
-    <article className="flex min-w-0 flex-col overflow-hidden rounded-lg border bg-card">
+    <article
+      ref={chartRef}
+      className="flex min-w-0 flex-col overflow-hidden rounded-lg border bg-card"
+    >
       <header className="flex flex-wrap items-start justify-between gap-3 border-b p-4">
         <div className="min-w-0 flex-1">
           <h3
@@ -128,7 +172,23 @@ function ChartCard({
             type="button"
             variant="ghost"
             size="icon-sm"
-            disabled={busy}
+            disabled={busy || exporting || !active}
+            title="Export chart as PNG"
+            aria-label={`Export ${config.title} as PNG`}
+            onClick={() => void exportChart()}
+          >
+            {exporting ? (
+              <LoaderCircle size={14} className="animate-spin" />
+            ) : (
+              <Download size={14} />
+            )}
+          </Button>
+
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            disabled={busy || exporting}
             title="Edit chart"
             aria-label={`Edit ${config.title}`}
             onClick={onEdit}
@@ -140,7 +200,7 @@ function ChartCard({
             type="button"
             variant="ghost"
             size="icon-sm"
-            disabled={busy}
+            disabled={busy || exporting}
             title="Refresh chart"
             aria-label={`Refresh ${config.title}`}
             onClick={onRefresh}
@@ -152,7 +212,7 @@ function ChartCard({
             type="button"
             variant="ghost"
             size="icon-sm"
-            disabled={busy}
+            disabled={busy || exporting}
             title="Remove chart"
             aria-label={`Remove ${config.title}`}
             onClick={onRemove}
@@ -162,6 +222,15 @@ function ChartCard({
           </Button>
         </div>
       </header>
+
+      {exportError && (
+        <p
+          role="alert"
+          className="break-words border-b px-4 py-3 text-xs text-destructive"
+        >
+          {exportError}
+        </p>
+      )}
 
       {active && (
         <ChartVisualization title={config.title} plan={plan} data={data} />
