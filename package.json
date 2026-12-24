@@ -8,10 +8,12 @@
     "start": "next start",
     "lint": "eslint --ignore-pattern \"public/monaco-workers/**\"",
     "duckdb:assets": "node scripts/prepare-duckdb.mjs",
-    "predev": "npm run duckdb:assets && npm run monaco:assets",
-    "prebuild": "npm run duckdb:assets && npm run monaco:assets",
+    "predev": "npm run patch:monaco && npm run duckdb:assets && npm run monaco:assets",
+    "prebuild": "npm run patch:monaco && npm run duckdb:assets && npm run monaco:assets",
     "test": "tsx --test tests/*.test.mjs",
-    "monaco:assets": "node scripts/prepare-monaco.mjs"
+    "monaco:assets": "node scripts/prepare-monaco.mjs",
+    "patch:monaco": "node scripts/patch-monaco-dompurify.mjs",
+    "postinstall": "npm run patch:monaco"
   },
   "dependencies": {
     "@duckdb/duckdb-wasm": "1.33.1-dev57.0",
@@ -20,6 +22,7 @@
     "@tanstack/react-virtual": "^3.15.4",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "dompurify": "3.5.2",
     "lucide-react": "^1.96.0",
     "monaco-editor": "0.58.0",
     "next": "16.5.3",
@@ -44,5 +47,10 @@
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.16",
     "typescript": "^5"
+  },
+  "overrides": {
+    "monaco-editor": {
+      "dompurify": "3.5.2"
+    }
   }
 }

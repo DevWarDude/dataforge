@@ -14,13 +14,26 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: {
-    default: "DataForge",
-    template: "%s | DataForge",
-  },
+  title: "DataForge — Private Data Analytics Workspace",
   description:
-    "Explore, query, transform and visualize your data directly in your browser.",
+    "Import, explore, query, transform and visualize your data directly in your browser. A privacy-first analytics workspace with local storage and no account required.",
   applicationName: "DataForge",
+  openGraph: {
+    title: "DataForge — Private Data Analytics Workspace",
+    description:
+      "Turn raw datasets into meaningful insights. Explore, query and visualize data locally in your browser.",
+    siteName: "DataForge",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "DataForge — Private Data Analytics Workspace",
+    description: "Your data. Your browser. Your analytics workspace.",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default function RootLayout({

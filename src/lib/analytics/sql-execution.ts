@@ -1,3 +1,4 @@
+import { loadTrustedExtensions } from "./duckdb-extensions";
 import type { AsyncDuckDBConnection } from "@duckdb/duckdb-wasm";
 
 import { getAnalyticsDatabase } from "./engine";
@@ -261,6 +262,8 @@ export async function executeSql(
     await wait(() => connection.query("SET memory_limit = '256MB'"));
 
     await wait(() => connection.query("SET threads = 1"));
+
+    await wait(() => loadTrustedExtensions(connection));
 
     await wait(() => connection.query("SET temp_directory = ''"));
 

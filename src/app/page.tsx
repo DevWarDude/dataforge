@@ -1,5 +1,7 @@
 "use client";
 
+import dynamic from "next/dynamic";
+
 import { useState } from "react";
 import {
   Code,
@@ -17,10 +19,65 @@ import {
 import { workspaceViewSchema } from "@/lib/persistence/workspace-preferences";
 import { WorkspaceShell } from "@/components/workspace/workspace-shell";
 import { WorkspaceContent } from "@/components/workspace/workspace-content";
-import { SqlWorkspace } from "@/components/sql/sql-workspace";
-import { VisualQueryBuilder } from "@/components/query-builder/visual-query-builder";
-import { TransformationWorkspace } from "@/components/transformation/transformation-workspace";
-import { DashboardWorkspace } from "@/components/dashboard/dashboard-workspace";
+
+function WorkspaceLoading() {
+  return (
+    <div
+      role="status"
+      className="flex min-h-64 items-center justify-center gap-3 text-sm text-muted-foreground"
+    >
+      <div
+        aria-hidden="true"
+        className="size-5 animate-spin rounded-full border-2 border-border border-t-primary"
+      />
+      Loading workspace...
+    </div>
+  );
+}
+
+const SqlWorkspace = dynamic(
+  () =>
+    import("@/components/sql/sql-workspace").then(
+      (module) => module.SqlWorkspace,
+    ),
+  {
+    ssr: false,
+    loading: WorkspaceLoading,
+  },
+);
+
+const VisualQueryBuilder = dynamic(
+  () =>
+    import("@/components/query-builder/visual-query-builder").then(
+      (module) => module.VisualQueryBuilder,
+    ),
+  {
+    ssr: false,
+    loading: WorkspaceLoading,
+  },
+);
+
+const TransformationWorkspace = dynamic(
+  () =>
+    import("@/components/transformation/transformation-workspace").then(
+      (module) => module.TransformationWorkspace,
+    ),
+  {
+    ssr: false,
+    loading: WorkspaceLoading,
+  },
+);
+
+const DashboardWorkspace = dynamic(
+  () =>
+    import("@/components/dashboard/dashboard-workspace").then(
+      (module) => module.DashboardWorkspace,
+    ),
+  {
+    ssr: false,
+    loading: WorkspaceLoading,
+  },
+);
 
 type WorkspaceView =
   "data" | "sql" | "builder" | "transformation" | "dashboard";
