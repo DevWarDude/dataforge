@@ -26,36 +26,56 @@ export function quoteSqlString(value: string): string {
   return `'${value.replaceAll("'", "''")}'`;
 }
 
+export function allocateSqlAlias(
+  name: string,
+  reserved: ReadonlySet<string>,
+): string {
+  const normalized = name
+    .replace(/\.[^.]+$/, "")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9_]+/g, "_")
+    .replace(/^_+|_+$/g, "")
+    .slice(0, 48);
+
+  const base = `data_${normalized || "dataset"}`;
+
+  let alias = base;
+  let suffix = 2;
+
+  while (reserved.has(alias)) {
+    alias = `${base}_${suffix++}`;
+  }
+
+  return alias;
+}
+
 export function getSqlDatasetBindings(
   datasets: readonly Dataset[],
 ): SqlDatasetBinding[] {
   const usedNames = new Set<string>();
 
-  return datasets.map((dataset) => {
-    const normalized = dataset.name
-      .replace(/\.[^.]+$/, "")
-      .normalize("NFKD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .toLowerCase()
-      .replace(/[^a-z0-9_]+/g, "_")
-      .replace(/^_+|_+$/g, "")
-      .slice(0, 48);
+  for (const dataset of datasets) {
+    if (dataset.sqlAlias === undefined) continue;
 
-    const base = `data_${normalized || "dataset"}`;
-
-    let tableName = base;
-    let suffix = 2;
-
-    while (usedNames.has(tableName)) {
-      tableName = `${base}_${suffix++}`;
+    if (
+      !/^data_[a-z0-9_]+$/.test(dataset.sqlAlias) ||
+      usedNames.has(dataset.sqlAlias)
+    ) {
+      throw new Error("Invalid or duplicate saved SQL alias.");
     }
+
+    usedNames.add(dataset.sqlAlias);
+  }
+
+  return datasets.map((dataset) => {
+    const tableName =
+      dataset.sqlAlias ?? allocateSqlAlias(dataset.name, usedNames);
 
     usedNames.add(tableName);
 
-    return {
-      dataset,
-      tableName,
-    };
+    return { dataset, tableName };
   });
 }
 

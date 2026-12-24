@@ -2,7 +2,9 @@ import type { AsyncDuckDBConnection } from "@duckdb/duckdb-wasm";
 
 import { getAnalyticsDatabase } from "./engine";
 
-import { importDataset, type Dataset } from "./dataset-import";
+import type { Dataset } from "./dataset-import";
+import { importWorkspaceDataset } from "../persistence/workspace-datasets";
+import { withDatasetMutation } from "../persistence/workspace-session";
 
 import {
   compileTransformation,
@@ -44,7 +46,7 @@ async function readSchemaSignature(
   );
 }
 
-export async function createDerivedDataset(
+async function buildDerivedDataset(
   source: Dataset,
   plan: TransformationPlan,
   name: string,
@@ -113,10 +115,13 @@ export async function createDerivedDataset(
     type: "application/vnd.apache.parquet",
   });
 
-  const derived = await importDataset(file);
+  return importWorkspaceDataset(file, source.id);
+}
 
-  return {
-    ...derived,
-    derivedFrom: source.id,
-  };
+export function createDerivedDataset(
+  source: Dataset,
+  plan: TransformationPlan,
+  name: string,
+): Promise<Dataset> {
+  return withDatasetMutation(() => buildDerivedDataset(source, plan, name));
 }

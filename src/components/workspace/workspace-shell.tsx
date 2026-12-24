@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { ThemeControls } from "@/components/theme/theme-controls";
 import { cn } from "@/lib/utils";
 import { DatasetSidebarContent } from "./dataset-sidebar-content";
+import { WorkspaceStorageControls } from "./workspace-storage-controls";
 import { useWorkspace } from "@/components/providers/workspace-provider";
 
 export function WorkspaceShell({
@@ -115,7 +116,7 @@ export function WorkspaceShell({
       <footer className="flex min-h-8 shrink-0 flex-wrap items-center justify-between gap-2 border-t bg-card px-4 py-2 text-[11px] text-muted-foreground">
         <div className="flex items-center gap-2">
           <HardDrive size={13} aria-hidden="true" />
-          <span>Local workspace</span>
+          <WorkspaceStorageControls />
         </div>
 
         <div className="flex items-center gap-4">

@@ -10,7 +10,11 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { WorkspaceProvider } from "@/components/providers/workspace-provider";
+import {
+  WorkspaceProvider,
+  useSavedState,
+} from "@/components/providers/workspace-provider";
+import { workspaceViewSchema } from "@/lib/persistence/workspace-preferences";
 import { WorkspaceShell } from "@/components/workspace/workspace-shell";
 import { WorkspaceContent } from "@/components/workspace/workspace-content";
 import { SqlWorkspace } from "@/components/sql/sql-workspace";
@@ -54,14 +58,19 @@ const NAVIGATION = [
   },
 ] as const;
 
-export default function Home() {
-  const [view, setView] = useState<WorkspaceView>("data");
+function WorkspaceHome() {
+  const [view, setView] = useSavedState<WorkspaceView>(
+    "activeView",
+    "data",
+    workspaceViewSchema,
+  );
 
   const [openedViews, setOpenedViews] = useState<
     Partial<Record<WorkspaceView, boolean>>
-  >({
+  >(() => ({
     data: true,
-  });
+    [view]: true,
+  }));
 
   function openView(nextView: WorkspaceView) {
     setOpenedViews((previous) =>
@@ -76,63 +85,69 @@ export default function Home() {
   }
 
   return (
-    <WorkspaceProvider>
-      <WorkspaceShell
-        navigation={
-          <nav
-            aria-label="Workspace navigation"
-            className="flex max-w-full flex-wrap items-center gap-1 rounded-lg border bg-background p-1"
-          >
-            {NAVIGATION.map((item) => {
-              const Icon = item.icon;
-
-              return (
-                <Button
-                  key={item.id}
-                  variant={view === item.id ? "secondary" : "ghost"}
-                  size="sm"
-                  aria-pressed={view === item.id}
-                  aria-controls={item.panel}
-                  onClick={() => openView(item.id)}
-                >
-                  <Icon size={15} />
-                  {item.label}
-                </Button>
-              );
-            })}
-          </nav>
-        }
-      >
-        <div id="data-workspace" className={panelClass("data")}>
-          <WorkspaceContent />
-        </div>
-
-        <div id="sql-workspace" className={panelClass("sql")}>
-          {openedViews.sql && <SqlWorkspace />}
-        </div>
-
-        <div id="query-workspace" className={panelClass("builder")}>
-          {openedViews.builder && <VisualQueryBuilder />}
-        </div>
-
-        <div
-          id="transformation-workspace"
-          className={panelClass("transformation")}
+    <WorkspaceShell
+      navigation={
+        <nav
+          aria-label="Workspace navigation"
+          className="flex max-w-full flex-wrap items-center gap-1 rounded-lg border bg-background p-1"
         >
-          {openedViews.transformation && (
-            <TransformationWorkspace onOpenData={() => openView("data")} />
-          )}
-        </div>
+          {NAVIGATION.map((item) => {
+            const Icon = item.icon;
 
-        <div id="dashboard-workspace" className={panelClass("dashboard")}>
-          {openedViews.dashboard && (
-            <DashboardWorkspace
-              active={view === "dashboard"}
-              onOpenData={() => openView("data")}
-            />
-          )}
-        </div>
-      </WorkspaceShell>
+            return (
+              <Button
+                key={item.id}
+                variant={view === item.id ? "secondary" : "ghost"}
+                size="sm"
+                aria-pressed={view === item.id}
+                aria-controls={item.panel}
+                onClick={() => openView(item.id)}
+              >
+                <Icon size={15} />
+                {item.label}
+              </Button>
+            );
+          })}
+        </nav>
+      }
+    >
+      <div id="data-workspace" className={panelClass("data")}>
+        <WorkspaceContent />
+      </div>
+
+      <div id="sql-workspace" className={panelClass("sql")}>
+        {openedViews.sql && <SqlWorkspace />}
+      </div>
+
+      <div id="query-workspace" className={panelClass("builder")}>
+        {openedViews.builder && <VisualQueryBuilder />}
+      </div>
+
+      <div
+        id="transformation-workspace"
+        className={panelClass("transformation")}
+      >
+        {openedViews.transformation && (
+          <TransformationWorkspace onOpenData={() => openView("data")} />
+        )}
+      </div>
+
+      <div id="dashboard-workspace" className={panelClass("dashboard")}>
+        {openedViews.dashboard && (
+          <DashboardWorkspace
+            active={view === "dashboard"}
+            onOpenData={() => openView("data")}
+          />
+        )}
+      </div>
+    </WorkspaceShell>
+  );
+}
+
+export default function Home() {
+  return (
+    <WorkspaceProvider>
+      <WorkspaceHome />
     </WorkspaceProvider>
   );
 }
