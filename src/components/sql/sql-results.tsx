@@ -1,5 +1,7 @@
 "use client";
 
+import { QueryResultExportControls } from "@/components/export/data-export-controls";
+
 import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Clock } from "lucide-react";
 
@@ -16,7 +18,7 @@ import {
 
 const formatNumber = new Intl.NumberFormat("en-NG");
 
-export function SqlResults({ result }: { result: SqlExecutionResult }) {
+function SqlResultsContent({ result }: { result: SqlExecutionResult }) {
   const [offset, setOffset] = useState(0);
 
   const page = useMemo<DatasetPage>(
@@ -118,5 +120,14 @@ export function SqlResults({ result }: { result: SqlExecutionResult }) {
         </div>
       </footer>
     </section>
+  );
+}
+
+export function SqlResults(props: Parameters<typeof SqlResultsContent>[0]) {
+  return (
+    <div className="min-w-0 space-y-3">
+      <QueryResultExportControls result={props.result} />
+      <SqlResultsContent {...props} />
+    </div>
   );
 }

@@ -1,5 +1,7 @@
 "use client";
 
+import { CHART_COLORS } from "@/lib/analytics/chart-colors";
+
 import {
   Area,
   Bar,
@@ -18,21 +20,6 @@ import {
 } from "recharts";
 
 import type { ChartData, ChartQueryPlan } from "@/lib/analytics/chart-query";
-
-const COLORS = [
-  "#6366f1",
-  "#0d9488",
-  "#d97706",
-  "#8b5cf6",
-  "#0284c7",
-  "#e11d48",
-  "#65a30d",
-  "#9333ea",
-  "#0891b2",
-  "#ea580c",
-  "#db2777",
-  "#64748b",
-];
 
 const AXIS_TICK = {
   fill: "var(--muted-foreground)",
@@ -109,7 +96,7 @@ export function ChartVisualization({
   if (proportional) {
     const points = data.points.map((point, index) => ({
       ...point,
-      fill: COLORS[index % COLORS.length],
+      fill: CHART_COLORS[index % CHART_COLORS.length],
     }));
 
     return (

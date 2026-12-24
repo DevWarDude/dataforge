@@ -1,5 +1,7 @@
 "use client";
 
+import { DatasetExportControls } from "@/components/export/data-export-controls";
+
 import { ChevronDown, Upload } from "lucide-react";
 
 import { useWorkspace } from "@/components/providers/workspace-provider";
@@ -36,7 +38,8 @@ export function WorkspaceContent() {
         </div>
       </details>
 
-      <DatasetExplorer key={dataset.id} dataset={dataset} />
+      <DatasetExportControls key={`export-${dataset.id}`} dataset={dataset} />
+      <DatasetExplorer key={`explorer-${dataset.id}`} dataset={dataset} />
     </div>
   );
 }
