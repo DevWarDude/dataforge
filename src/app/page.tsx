@@ -1,7 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Code, Database, SlidersHorizontal, Sparkles } from "lucide-react";
+import {
+  Code,
+  Database,
+  LayoutDashboard,
+  SlidersHorizontal,
+  Sparkles,
+} from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { WorkspaceProvider } from "@/components/providers/workspace-provider";
@@ -10,8 +16,10 @@ import { WorkspaceContent } from "@/components/workspace/workspace-content";
 import { SqlWorkspace } from "@/components/sql/sql-workspace";
 import { VisualQueryBuilder } from "@/components/query-builder/visual-query-builder";
 import { TransformationWorkspace } from "@/components/transformation/transformation-workspace";
+import { DashboardWorkspace } from "@/components/dashboard/dashboard-workspace";
 
-type WorkspaceView = "data" | "sql" | "builder" | "transformation";
+type WorkspaceView =
+  "data" | "sql" | "builder" | "transformation" | "dashboard";
 
 const NAVIGATION = [
   {
@@ -37,6 +45,12 @@ const NAVIGATION = [
     label: "Transform",
     icon: Sparkles,
     panel: "transformation-workspace",
+  },
+  {
+    id: "dashboard",
+    label: "Dashboard",
+    icon: LayoutDashboard,
+    panel: "dashboard-workspace",
   },
 ] as const;
 
@@ -107,6 +121,15 @@ export default function Home() {
         >
           {openedViews.transformation && (
             <TransformationWorkspace onOpenData={() => openView("data")} />
+          )}
+        </div>
+
+        <div id="dashboard-workspace" className={panelClass("dashboard")}>
+          {openedViews.dashboard && (
+            <DashboardWorkspace
+              active={view === "dashboard"}
+              onOpenData={() => openView("data")}
+            />
           )}
         </div>
       </WorkspaceShell>
